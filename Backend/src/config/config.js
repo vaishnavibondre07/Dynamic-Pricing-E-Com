@@ -8,8 +8,12 @@ if (!process.env.MONGO_URI) {
     throw new Error("MONGO_URI is not defined in .env file");
 }
 
-if(!process.env.JWT_SECRET){
-    throw new Error("JWT_SECRET is not defined in .env file");
+if(!process.env.JWT_REFRESH_SECRET){
+    throw new Error("JWT_REFRESH_SECRET is not defined in .env file");
+}
+
+if(!process.env.JWT_ACCESS_SECRET){
+    throw new Error("JWT_ACCESS_SECRET is not defined in .env file");
 }
 
 if (!process.env.GOOGLE_CLIENT_ID) {
@@ -56,7 +60,8 @@ if(!process.env.CLOUD_API_SECRET){
 const config = {
     PORT:process.env.PORT,
     MONGO_URI: process.env.MONGO_URI,
-    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
+    JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     GOOGLE_REFRESH_TOKEN: process.env.GOOGLE_REFRESH_TOKEN,

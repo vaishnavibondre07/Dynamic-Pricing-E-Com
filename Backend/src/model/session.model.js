@@ -30,7 +30,7 @@ const sessionSchema = new mongoose.Schema({
 
     expiresAt: {
         type: Date,
-       expires: 0
+        expires: 0
     }
 }, {
     timestamps: true

@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema({
         default:"user"
     },
 
+    phone: {
+       type: String,
+       default: null
+    },
+    
     verified: {
         type: Boolean,
         default: false

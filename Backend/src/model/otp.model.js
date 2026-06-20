@@ -42,6 +42,6 @@ const otpSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-const OTP = mongoose.model("otp", otpSchema);
+const Otp = mongoose.model("otp", otpSchema);
 
-export default OTP;
+export default Otp;
