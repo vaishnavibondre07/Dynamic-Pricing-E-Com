@@ -10,10 +10,10 @@ import {generateOTP , generateOTPHtml} from "../utils/otpGeneration.js"
 import { validateEmail, validateName, validatePassword, validatePhone, validateUsername } from "../utils/validation.js";
 
 
-const createSession = async(userId, role , req) => {
+const createSession = async(user, role , req) => {
 
     const session = await Session.create({
-        userId,
+        user,
         refreshToken: "",
         userAgent: req.headers['user-agent'],
         ip: req.ip,
@@ -21,7 +21,7 @@ const createSession = async(userId, role , req) => {
     })
 
     const refreshToken = jwt.sign({
-        id : userId,
+        id : user,
         sessionId : session._id,
         role: role
     }, config.JWT_REFRESH_SECRET, {expiresIn: "7d"});
@@ -39,9 +39,9 @@ const createSession = async(userId, role , req) => {
 
 }
 
-const generateAccessToken = (userId, role, sessionId) => {
+const generateAccessToken = (user, role, sessionId) => {
     return jwt.sign({
-        id: userId,
+        id: user,
         sessionId,
         role
     }, config.JWT_ACCESS_SECRET, { expiresIn: "1m"});
@@ -599,7 +599,7 @@ export const verifyEmail = async (req, res) => {
 
             return res.status(429).json({
                 success: false,
-                message: `Too many attempts. Try again in ${remainingTime} second`
+                message: `Too many attempts. Try again in ${remainingTime} seconds`
             });
         }
         
@@ -667,7 +667,8 @@ export const verifyEmail = async (req, res) => {
         
         if (user.verified === true) {
           await Otp.deleteMany({
-            user: otpDoc.user
+            user: otpDoc.user,
+            purpose: "EMAIL_VERIFICATION"
         });
 
         // TOKENS
@@ -714,6 +715,7 @@ export const verifyEmail = async (req, res) => {
    } catch (error) {
 
         return res.status(500).json({
+            success: true,
             message: "Internal Server Error"
         });
 
@@ -725,20 +727,36 @@ export const resendOtp = async (req, res) => {
   try {
     const { email } = req.body;
 
-    let otpData = await Otp.findOne({ email });
+    if (!email) {
+        return res.status(400).json({
+            success: false,
+            message: "Email is required"
+        });
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    if(user.verified){
+        return res.status(400).json({
+            success: false,
+            message: "Email Already verified"
+        });
+    }
+
+    let otpData = await Otp.findOne({ 
+        email,
+        purpose: "EMAIL_VERIFICATION"
+    });
 
     // CREATE IF NOT EXISTS ← only change
     if (!otpData) {
-      const user = await User.findOne({ email });
-
-      if (!user) {
-        return res.status(404).json({ success: false, message: "User not found" });
-      }
-
+    
       const otp = generateOTP();
       const hashedOtp = await bcrypt.hash(otp, 10);
-
-      await sendEmail(email, "Verify your email", "", generateOTPHtml(otp));
 
       await Otp.create({
         email,
@@ -748,12 +766,26 @@ export const resendOtp = async (req, res) => {
         expiresAt: new Date(Date.now() + 60 * 1000),
       });
 
-      return res.status(200).json({ success: true, message: "OTP sent successfully" });
+       await sendEmail(
+            email, 
+            "Verify your email", 
+            "", 
+            generateOTPHtml(otp)
+        );
+
+
+      return res.status(200).json({ 
+        success: true, 
+        message: "OTP sent successfully" 
+      });
+
     }
 
     // CHECK IF BLOCKED
     if (otpData.blockedUntil && otpData.blockedUntil > new Date()) {
-      const remainingTime = Math.ceil((otpData.blockedUntil - new Date()) / 1000);
+
+      const remainingTime = Math.ceil((otpData.blockedUntil.getTime() - new Date()) / 1000);
+
       return res.status(429).json({
         success: false,
         message: `Too many attempts. Try again after ${remainingTime} sec`,
@@ -781,20 +813,27 @@ export const resendOtp = async (req, res) => {
     const otp = generateOTP();
     const hashedOtp = await bcrypt.hash(otp, 10);
 
-    await sendEmail(email, "Resend OTP", "", generateOTPHtml(otp));
-
     otpData.otpHash = hashedOtp;
-    otpData.expiresAt = new Date(Date.now() + 30 * 1000);
+    otpData.expiresAt = new Date(Date.now() + 60 * 1000);
     otpData.resendCount += 1;
 
     await otpData.save();
 
-    return res.status(200).json({ success: true, message: "OTP resent successfully" });
+    await sendEmail(email, "Resend OTP", "", generateOTPHtml(otp));
+
+
+    return res.status(200).json({ 
+        success: true, 
+        message: "OTP resent successfully" 
+    });
 
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({ success: false, message: "Internal Server Error" });
-  }
+         console.error(error);
+         return res.status(500).json({ 
+             success: false, 
+              message: "Internal Server Error" 
+         });
+    }
 }
 
 export const forgotPassword = async (req, res) => {
@@ -810,15 +849,23 @@ export const forgotPassword = async (req, res) => {
          });
       }
 
+      if (!validateEmail(email)) {
+           return res.status(400).json({
+                success: false,
+                message: "Invalid email format"
+           });
+       }
+
       // 2. Find user
       const user = await User.findOne({ email });
 
       if (!user) {
-         return res.status(404).json({
-            success: false,
-            message: "User not found"
-         });
-      }
+           console.log("Forgot password requested for non-existent email:", email);
+           return res.status(200).json({
+               success: true,
+               message: "If an account exists, an OTP has been sent"
+           });
+        }
 
       // 3. Generate OTP
       const otp = generateOTP();
@@ -832,13 +879,6 @@ export const forgotPassword = async (req, res) => {
          purpose: "FORGOT_PASSWORD"
       });
 
-       // 7. Send email
-      await sendEmail(
-         email,
-         "Password Reset OTP",
-         "",
-         generateOTPHtml(otp)
-      );
 
       // 6. Save OTP
       await Otp.create({
@@ -849,16 +889,26 @@ export const forgotPassword = async (req, res) => {
          expiresAt: new Date(Date.now() + 60 * 1000)
       });
 
+       // 7. Send email
+      await sendEmail(
+         email,
+         "Password Reset OTP",
+         "",
+         generateOTPHtml(otp)
+      );
+
       return res.status(200).json({
          success: true,
-         message: "OTP sent successfully"
+         message: "If an account exists, an OTP has been sent"
       });
 
    } catch (error) {
 
+     console.error(error)
+
       return res.status(500).json({
          success: false,
-         message: error.message
+         message: "Internal Server Error"
       });
 
    }
@@ -873,6 +923,7 @@ export const verifyForgotPasswordOTP = async(req, res) => {
         // VALIDATION
         if (!email || !otp) {
             return res.status(400).json({
+                success: false,
                 message: "Email and OTP are required"
             });
         }
@@ -886,6 +937,7 @@ export const verifyForgotPasswordOTP = async(req, res) => {
         // OTP NOT FOUND
         if (!otpDoc) {
             return res.status(400).json({
+                success: false,
                 message: "Invalid OTP"
             });
         }
@@ -893,14 +945,15 @@ export const verifyForgotPasswordOTP = async(req, res) => {
         // BLOCK CHECK
         if (
             otpDoc.blockedUntil &&
-            otpDoc.blockedUntil > new Date()
+            otpDoc.blockedUntil.getTime() > Date.now()
         ) {
 
             const remainingTime = Math.ceil(
-                (otpDoc.blockedUntil - new Date()) / 1000
+                (otpDoc.blockedUntil.getTime() - Date.now()) / 1000
             );
 
             return res.status(429).json({
+                success: false,
                 message:
                     `Too many wrong attempts. Try again after ${remainingTime} sec`
             });
@@ -915,6 +968,7 @@ export const verifyForgotPasswordOTP = async(req, res) => {
             });
 
             return res.status(400).json({
+                success: false,
                 message: "OTP expired"
             });
         }
@@ -939,6 +993,7 @@ export const verifyForgotPasswordOTP = async(req, res) => {
                 await otpDoc.save();
 
                 return res.status(429).json({
+                    success: false,
                     message:
                         "Too many wrong OTP attempts. Blocked for 2 mins"
                 });
@@ -947,23 +1002,17 @@ export const verifyForgotPasswordOTP = async(req, res) => {
             await otpDoc.save();
 
             return res.status(400).json({
+                success: false,
                 message: "Invalid OTP"
             });
         }
 
-        // RESET ATTEMPTS
-        otpDoc.verifyAttempts = 0;
-
-        // MARK VERIFIED
-        otpDoc.verified = true;
-
-        await otpDoc.save();
-
         // FIND USER
-        const user = await User.findOne({ email });
+        const user = await User.findById(otpDoc.user)
 
         if (!user) {
             return res.status(404).json({
+                success: false,
                 message: "User not found"
             });
         }
@@ -974,7 +1023,7 @@ export const verifyForgotPasswordOTP = async(req, res) => {
                 userId: user._id,
                 purpose: "PASSWORD_RESET"
             },
-            process.env.JWT_SECRET,
+            process.env.JWT_RESET_SECRET,
             {
                 expiresIn: "10m"
             }
@@ -988,14 +1037,20 @@ export const verifyForgotPasswordOTP = async(req, res) => {
             maxAge: 10 * 60 * 1000
         });
 
+        await Otp.deleteOne({
+            _id: otpDoc._id
+        });
+
         return res.status(200).json({
+            success: true,
             message: "OTP verified successfully",
-            resetToken
         });
 
     } catch (error) {
 
+        console.error(error)
         return res.status(500).json({
+            success: false,
             message: "Internal Server Error"
         });
 
@@ -1009,8 +1064,16 @@ export const resetPassword = async(req, res) => {
 
         const { newPassword } = req.body;
 
+        if (!newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password is required"
+            });
+        }
+
         if (!validatePassword(newPassword)) {
             return res.status(400).json({
+                success: false,
                 message: "Invalid password format. Must be at least 8 characters long and contain at least one number and one special character."
             });
         }
@@ -1021,13 +1084,8 @@ export const resetPassword = async(req, res) => {
         // VALIDATION
         if (!resetToken) {
             return res.status(401).json({
+                success: false,
                 message: "Reset token missing"
-            });
-        }
-
-        if (!newPassword) {
-            return res.status(400).json({
-                message: "New password is required"
             });
         }
 
@@ -1038,12 +1096,13 @@ export const resetPassword = async(req, res) => {
 
             decoded = jwt.verify(
                 resetToken,
-                process.env.JWT_SECRET
+                process.env.JWT_RESET_SECRET
             );
 
         } catch (error) {
 
             return res.status(401).json({
+                success: false,
                 message: "Invalid or expired reset token"
             });
 
@@ -1052,6 +1111,7 @@ export const resetPassword = async(req, res) => {
         // CHECK PURPOSE
         if (decoded.purpose !== "PASSWORD_RESET") {
             return res.status(403).json({
+                success: false,
                 message: "Invalid token purpose"
             });
         }
@@ -1063,6 +1123,7 @@ export const resetPassword = async(req, res) => {
 
         if (!user) {
             return res.status(404).json({
+                success: false,
                 message: "User not found"
             });
         }
@@ -1078,6 +1139,11 @@ export const resetPassword = async(req, res) => {
 
         await user.save();
 
+        await Session.updateMany(
+            {user: user._id},
+            {revoked: true}
+        );
+
         // DELETE FORGOT PASSWORD OTPS
         await Otp.deleteMany({
             email: user.email,
@@ -1085,15 +1151,23 @@ export const resetPassword = async(req, res) => {
         });
 
         // CLEAR RESET TOKEN COOKIE
-        res.clearCookie("resetToken");
+        res.clearCookie("resetToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+        });
 
         return res.status(200).json({
+            success: true,
             message: "Password reset successful"
         });
 
     } catch (error) {
 
+        console.error(error)
+
         return res.status(500).json({
+            success: false,
             message: "Internal Server Error"
         });
 
@@ -1108,38 +1182,56 @@ export const deleteAccount = async (req, res) => {
        const userId = req.user.id;
        console.log("Deleting account for user ID:", userId);
 
-       await User.findByIdAndDelete(userId);
+       const user = await User.findById(userId);
+       
+       if (!user) {
+           return res.status(404).json({
+               success: false,
+               message: "User not found"
+            });
+        }
+
+        await User.deleteOne({ _id: userId });
+
         await Session.deleteMany({user : userId});
 
-       res.clearCookie("refreshToken");
-       res.clearCookie("accessToken");
+        await Otp.deleteMany({
+            user: userId
+        });
+
+       res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+       });
+
+        res.clearCookie("accessToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+        });
 
         return res.status(200).json({
           success : true,
           message : "Account deleted successfully"
         })
-  } catch (error) {
+    } catch (error) {
+         console.error(error)
          return res.status(500).json({
              success : false,
              message : "Internal Server Error"
-     })
-  }
+        })
+    }
 
 }
 
 export const checkSession = async (req, res) => {
-  try {
+
     return res.status(200).json({
       success: true,
       message: "Session is valid",
     });
-
-  } catch (err) {
-    return res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
+  
 };
 
 

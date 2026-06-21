@@ -16,6 +16,10 @@ if(!process.env.JWT_ACCESS_SECRET){
     throw new Error("JWT_ACCESS_SECRET is not defined in .env file");
 }
 
+if(!process.env.JWT_RESET_SECRET){
+    throw new Error("JWT_RESET_SECRET is not defiend in .env file");
+}
+
 if (!process.env.GOOGLE_CLIENT_ID) {
     throw new Error("GOOGLE_CLIENT_ID is not defined in .env file");
 }
@@ -62,6 +66,7 @@ const config = {
     MONGO_URI: process.env.MONGO_URI,
     JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
     JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
+    JWT_RESET_SECRET: process.env.JWT_RESET_SECRET,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     GOOGLE_REFRESH_TOKEN: process.env.GOOGLE_REFRESH_TOKEN,

@@ -16,18 +16,49 @@ export async function authMiddleware(req,res,next){
 
         }
 
-        const decoded = jwt.verify(token, config.JWT_SECRET);
+        const decoded = jwt.verify(token, config.JWT_ACCESS_SECRET);
 
         const session = await Session.findById(decoded.sessionId);
         
         if(!session || session.revoked){
 
-            res.clearCookie("accessToken")
-            res.clearCookie("refreshToken")
+           res.clearCookie("accessToken", {
+                httpOnly: true,
+                secure: true,
+                sameSite: "none"
+            });
+
+            res.clearCookie("refreshToken", {
+                  httpOnly: true,
+                  secure: true,
+                  sameSite: "none"
+            });
 
             return res.status(401).json({
                 success: false,
                 message: "Invalid session"
+            });
+        }
+
+        const user = await User.findById(decoded.id);
+
+        if (!user) {
+
+            res.clearCookie("accessToken", {
+                httpOnly: true,
+                secure: true,
+                sameSite: "none"
+            });
+
+            res.clearCookie("refreshToken", {
+                httpOnly: true,
+                secure: true,
+                sameSite: "none"
+            });
+
+            return res.status(401).json({
+                success: false,
+                message: "User not found"
             });
         }
 
