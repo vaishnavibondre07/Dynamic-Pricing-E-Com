@@ -7,8 +7,7 @@ import config from "../config/config.js";
 import { googleClient } from "../config/googleClient.js";
 import { sendEmail } from "../services/email.service.js";
 import {generateOTP , generateOTPHtml} from "../utils/otpGeneration.js"
-import { validateEmail, validateName, validatePassword, validatePhone, validateUsername } from "../utils/validation.js";
-
+import { validateEmail, validateName, validatePassword, validatePhone, validateUsername } from "../utils/validations.js";
 
 const createSession = async(user, role , req) => {
 

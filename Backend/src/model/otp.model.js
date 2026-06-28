@@ -8,7 +8,7 @@ const otpSchema = new mongoose.Schema({
     },
 
     user: {
-        type: monggoose.Schema.Types.ObjectId,
+        type: mongoose.Schema.Types.ObjectId,
         ref: "user",
         required: true
     },

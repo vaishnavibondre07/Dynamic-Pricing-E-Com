@@ -1,6 +1,6 @@
 import config  from "../config/config.js";
 import jwt from "jsonwebtoken";
-import Session from "../models/session.model.js";
+import Session from "../model/session.model.js";
 
 export async function authMiddleware(req,res,next){
     try{

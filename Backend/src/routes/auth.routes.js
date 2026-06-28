@@ -1,8 +1,21 @@
 import Router from "express";
-import { registerUser } from "../controller/auth.controller.js";
+import { registerUser, loginUser, refreshToken, logoutUser, logoutAll, googleLogin, verifyEmail, resendOtp, forgotPassword, verifyForgotPasswordOTP, resetPassword, deleteAccount, checkSession } from "../controllers/auth.controller.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const authRouter = Router();
 
 authRouter.post("/register", registerUser);
+authRouter.post("/login", loginUser);
+authRouter.post("/refresh-token", refreshToken);
+authRouter.post("/logout", logoutUser);
+authRouter.post("/logout-all", logoutAll);
+authRouter.post("/google-login", googleLogin);
+authRouter.post("/verify-email", verifyEmail);
+authRouter.post("/resend-otp", resendOtp);
+authRouter.post("/forgot-password", forgotPassword);
+authRouter.post("/verify-forgot-password-otp", verifyForgotPasswordOTP);
+authRouter.post("/reset-password", resetPassword);
+authRouter.delete("/delete-account", authMiddleware, deleteAccount);
+authRouter.get("/check-session", authMiddleware, checkSession );
 
 export default authRouter;
