@@ -1,9 +1,18 @@
 import { Router } from "express";
-import { addProduct, getProducts } from "../controllers/product.controller.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
+import { authorizeRoles } from "../middleware/role.middleware.js";
+import { addProduct, deleteProduct, getProducts, getSingleProduct, updateProduct } from "../controllers/product.controller.js";
 
 const productRoutes = Router()
 
-productRoutes.get("/get-products", getProducts);
-productRoutes.post("/add-product", addProduct);
+productRoutes.get("/", getProducts);
+productRoutes.get("/:id", getSingleProduct);
+
+productRoutes.post("/", authMiddleware, authorizeRoles("admin"),addProduct);
+
+productRoutes.put("/:id", authMiddleware, authorizeRoles("admin"), updateProduct);
+
+productRoutes.delete("/:id", authMiddleware, authorizeRoles("admin"), deleteProduct);
+
 
 export default productRoutes;

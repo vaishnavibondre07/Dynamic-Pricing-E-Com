@@ -28,9 +28,9 @@ const reviewSchema = new mongoose.Schema(
       maxlength: 1000,
     },
 
-    isVerifiedPurchase: {
+    isActive: {
       type: Boolean,
-      default: false,
+      default: true,
     },
   },
   {
@@ -38,8 +38,20 @@ const reviewSchema = new mongoose.Schema(
   }
 );
 
-// One review per user per product
-reviewSchema.index({ product: 1, user: 1 }, { unique: true });
+// One user can review one product only once
+reviewSchema.index(
+  { product: 1, user: 1 },
+  { unique: true }
+);
+
+// Fetch reviews of a product efficiently
+reviewSchema.index({ product: 1, createdAt: -1 });
+
+// Fetch reviews sorted by rating
+reviewSchema.index({ product: 1, rating: -1 });
+
+// Filter active reviews
+reviewSchema.index({ isActive: 1 });
 
 const Review = mongoose.model("Review", reviewSchema);
 

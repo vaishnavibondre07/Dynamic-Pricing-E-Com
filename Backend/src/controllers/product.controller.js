@@ -300,33 +300,43 @@ export const updateProduct = async (req, res) => {
 };
 
 export const deleteProduct = async (req, res) => {
-  try {
-    const { id } = req.params;
+      try {
+          const { id } = req.params;
 
-    const product = await Product.findById(id);
+          if (!mongoose.Types.ObjectId.isValid(id)) {
+              return res.status(400).json({
+                  success: false,
+                  message: "Invalid product ID",
+              });
+          }
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found",
-      });
-    }
+          const product = await Product.findOne({
+                _id: id,
+                isActive: true,
+          });
 
-    // Soft delete
-    product.isActive = false;
-    await product.save();
+          if (!product) {
+              return res.status(404).json({
+                  success: false,
+                  message: "Product not found",
+              });
+          }
 
-    return res.status(200).json({
-      success: true,
-      message: "Product deleted successfully (soft delete)",
-    });
+          // Soft delete
+          product.isActive = false;
+          await product.save();
 
-  } catch (error) {
+          return res.status(200).json({
+              success: true,
+              message: "Product deleted successfully (soft delete)",
+          });
 
-    console.error(error)
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error"
-    });
-  }
+      }  catch (error) {
+
+            console.error(error)
+                return res.status(500).json({
+                    success: false,
+                    message: "Internal Server Error"
+                 });
+      }
 };

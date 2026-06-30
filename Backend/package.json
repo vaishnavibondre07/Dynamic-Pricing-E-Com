@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "seed": "node src/script/seedProducts.js"
+    "seed": "node src/script/seedUser.js"
   },
   "keywords": [],
   "author": "",
