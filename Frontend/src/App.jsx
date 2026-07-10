@@ -1,12 +1,12 @@
 import { Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
+import LoginUser from "./container/LoginUser";
 
 function App() {
   return (
     <Routes>
       <Route
         path="/"
-        element={<Login />}
+        element={<LoginUser />}
       />
     </Routes>
   );
