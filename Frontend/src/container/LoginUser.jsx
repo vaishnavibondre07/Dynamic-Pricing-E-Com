@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { useLoginMutation } from '../features/authApi';
+import { useLoginUserMutation, useGoogleLoginMutation } from '../features/authApi';
 import LoginLeftPanel from '../components/auth/LoginLeftPanel';
 import LoginForm from '../components/auth/LoginForm';
+import { useNavigate } from 'react-router-dom';
 
 
 const LoginUser = () => {
-    const [login, { isLoading }] = useLoginMutation();
+
+    const [login, { isLoading }] = useLoginUserMutation();
+
+    const [googleLogin , { isLoading: isGoogleLoading }] = useGoogleLoginMutation();
+    
+    const navigate = useNavigate();
 
     const [alert, setAlert] = useState({
         type: "",
@@ -21,22 +27,60 @@ const LoginUser = () => {
 
     console.log("abc");
 
+    // 
+    
     const handleLogin = async (formData) => {
-        try {
-            await login(formData).unwrap();
+    try {
+      await login(formData).unwrap();
 
-            setAlert({
-                type: "success",
-                message: "Login Successful!"
-            });
+      // Login successful
+      navigate("/dashboard");
 
-        } catch (error) {
-            setAlert({
-                type: "error",
-                message: error?.data?.message || "Invalid credentials"
-            });
-        }
-    };
+    } catch (error) {
+      // Email not verified
+      if (error?.data?.code === "EMAIL_NOT_VERIFIED") {
+        navigate("/verify-email", {
+          state: {
+            email: error.data.email,
+          },
+        });
+
+        return;
+      }
+
+      // Other errors
+      setAlert({
+        type: "error",
+        message: error?.data?.message || "Invalid email or password.",
+      });
+    }
+  };
+
+  const handleGoogleLogin = async (credential) => {
+
+      try {
+
+            await googleLogin(credential).unwrap();
+
+        setAlert({
+            type: "success",
+            message: "Login Successful!",
+        });
+
+        navigate("/dashboard");
+
+    } catch (error) {
+
+        setAlert({
+            type: "error",
+            message:
+                error?.data?.message ||
+                "Google Login Failed",
+        });
+
+    }
+
+};
 
  
 
@@ -49,6 +93,7 @@ const LoginUser = () => {
 
                     <LoginForm
                         onLogin={handleLogin}
+                        onGoogleLogin={handleGoogleLogin}
                         loading={isLoading}
                         alert={alert}
                         onCloseAlert={onCloseAlert}

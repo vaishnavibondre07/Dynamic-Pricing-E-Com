@@ -20,7 +20,7 @@ const otpSchema = new mongoose.Schema({
 
     purpose: {
         type: String,
-        enum:["EMAIL_VERIFICATION", "FORGET_PASSWORD"],
+        enum:["EMAIL_VERIFICATION", "FORGOT_PASSWORD"],
         required: true
     },
 

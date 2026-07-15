@@ -1,13 +1,16 @@
 import { Routes, Route } from "react-router-dom";
-import LoginUser from "./container/LoginUser";
+import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import Register from "./pages/Register";
+import VerifyEmail from "./container/verifyEmail";
 
 function App() {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<LoginUser />}
-      />
+      <Route path="/" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
     </Routes>
   );
 }

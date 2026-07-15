@@ -60,10 +60,10 @@ export const registerUser = async (req, res) => {
             }
 
             if(!validateName(name)){
-        return res.status(400).json({
-            success: false,
-            message: "Name should only contain letters and spaces"
-        });
+                 return res.status(400).json({
+                   success: false,
+                   message: "Name should only contain letters and spaces"
+                });
             }
 
             if(!validateUsername(username)){
@@ -477,6 +477,9 @@ export const logoutAll = async (req, res) => {
 export const googleLogin = async (req, res) => {
   try {
     const { token } = req.body;
+
+    console.log(req.body);
+console.log(typeof req.body.token);
 
     if(!token){
       return res.status(400).json({
@@ -1063,6 +1066,8 @@ export const resetPassword = async(req, res) => {
 
         const { newPassword } = req.body;
 
+        console.log("Cookies:", req.cookies);
+
         if (!newPassword) {
             return res.status(400).json({
                 success: false,
@@ -1079,6 +1084,8 @@ export const resetPassword = async(req, res) => {
 
         // GET TOKEN FROM COOKIE
         const resetToken = req.cookies.resetToken;
+
+        console.log("Reset token from cookie:", resetToken);
 
         // VALIDATION
         if (!resetToken) {
