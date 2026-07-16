@@ -182,19 +182,19 @@ const LoginForm = ({ onLogin, onGoogleLogin, loading, alert, onCloseAlert }) => 
       </div>
 
       <div className="flex justify-center">
-    <div className=" max-w-xs">
-        <GoogleLogin
-            theme="outline"
-            size="large"
-            shape="rectangular"
-            text="continue_with"
-            onSuccess={(credentialResponse) =>
+         <div className=" max-w-xs">
+            <GoogleLogin
+                theme="outline"
+                size="large"
+                shape="rectangular"
+                text="continue_with"
+                onSuccess={(credentialResponse) =>
                 onGoogleLogin(credentialResponse.credential)
-            }
-            onError={() => console.log("Google Login Failed")}
-        />
-    </div>
-</div>
+               }
+               onError={() => console.log("Google Login Failed")}
+            />
+          </div>
+      </div>
 
       <p className="mt-6 text-center text-sm text-gray-500">
         Don't have an account?{" "}

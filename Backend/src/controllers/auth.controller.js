@@ -49,8 +49,9 @@ const generateAccessToken = (user, role, sessionId) => {
 export const registerUser = async (req, res) => {
 
     try {
-            const { name, username, email, password, role, phone } = req.body;
+            const { name, username, email, password, phone, role } = req.body;
 
+            console.log(req.body);
     
             if (!name || !email || !password || !username || !phone) {
                return res.status(400).json({ 
@@ -58,6 +59,8 @@ export const registerUser = async (req, res) => {
                  message: "All feilds are required" 
                 });
             }
+
+            console.log("Validating user input...");
 
             if(!validateName(name)){
                  return res.status(400).json({
@@ -67,10 +70,10 @@ export const registerUser = async (req, res) => {
             }
 
             if(!validateUsername(username)){
-        return res.status(400).json({
-            success: false,
-            message: "Username should be 3-30 characters long and can only contain letters, numbers, underscores and dots"
-        });
+                return res.status(400).json({
+                    success: false,
+                    message: "Username should be 3-30 characters long and can only contain letters, numbers, underscores and dots"
+                });
             }
 
             if(!validateEmail(email)){

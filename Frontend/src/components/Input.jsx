@@ -16,7 +16,7 @@ const Input = React.memo(({
     ...props
 }) => {
     return (
-        <div className="space-y-1.5">
+        <div className="space-y-1">
             {label && (
                 <label
                     htmlFor={id}
@@ -31,7 +31,7 @@ const Input = React.memo(({
             >
                 {LeftIcon && (
                     <div className="pl-4 text-slate-400">
-                        <LeftIcon size={18} />
+                        <LeftIcon size={16} />
                     </div>
                 )}
 
@@ -45,7 +45,7 @@ const Input = React.memo(({
                     autoComplete={autoComplete}
                     disabled={disabled}
                     required={required}
-                    className={`w-full rounded-xl bg-transparent px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 ${className}`}
+                    className={`w-full rounded-xl bg-transparent px-2 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 ${className}`}
                     {...props}
                 />
             </div>

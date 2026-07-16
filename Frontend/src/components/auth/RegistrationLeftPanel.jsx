@@ -7,7 +7,7 @@ const RegisterLeftPanel = () => {
 
             {/* Logo */}
             <h3 className="text-xl font-bold text-gray-900">
-                <span className="text-2xl">🛍️</span>
+                <span className="text-xl">🛍️</span>
                 Smart<span className="text-blue-600">Shop</span>
             </h3>
 
@@ -15,15 +15,15 @@ const RegisterLeftPanel = () => {
             {/* Heading */}
             <div>
 
-                <h1 className="text-2xl font-extrabold leading-tight text-gray-900">
+                <h1 className="text-xl font-extrabold leading-tight text-gray-900">
                     Create Account.
                 </h1>
 
-                <h1 className="text-2xl font-extrabold leading-tight text-blue-600">
+                <h1 className="text-xl font-extrabold leading-tight text-blue-600">
                     Shop Smarter.
                 </h1>
 
-                <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-500">
+                <p className="mt-1 max-w-xs text-sm leading-relaxed text-gray-500">
                     Join SmartShop and discover amazing products with intelligent pricing.
                 </p>
 
@@ -33,16 +33,16 @@ const RegisterLeftPanel = () => {
             {/* Illustration */}
             <div className="relative flex justify-center">
 
-                <div className="absolute h-64 w-64 rounded-full bg-blue-200/30 blur-3xl"></div>
+                <div className="absolute h-49 w-49 rounded-full bg-blue-200/30 blur-xl"></div>
 
                 <img
                     src={signup}
                     alt="SmartShop signup illustration"
-                    width={100}
-                    height={150}
+                    width={70}
+                    height={100}
                     loading="lazy"
                     decoding="async"
-                    className="relative w-60 lg:w-72 xl:w-80 h-auto object-contain select-none"
+                    className="relative w-50 lg:w-62 xl:w-70 h-auto object-contain select-none"
                     draggable={false}
                 />
 

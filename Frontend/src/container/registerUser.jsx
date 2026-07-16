@@ -69,21 +69,21 @@ const RegisterUser = () => {
   };
 
   return (
-    <main className="h-screen w-full flex items-center justify-center overflow-hidden bg-gray-100 p-4">
+    <main className="min-h-screen bg-gray-100 p-4 md:flex md:items-center md:justify-center">
 
-            <div className="grid w-full max-w-4xl grid-cols-1 md:grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-xl shadow-gray-900/10">
+        <div className="grid w-full max-w-5xl grid-cols-1 md:grid-cols-[5fr_7fr] rounded-2xl bg-white shadow-xl shadow-gray-900/10">
 
-        <RegisterLeftPanel />
+            <RegisterLeftPanel />
 
-        <RegisterForm
-          onRegister={handleRegister}
-          onGoogleLogin={handleGoogleRegister}
-          loading={isLoading || isGoogleLoading}
-          alert={alert}
-          onCloseAlert={onCloseAlert}
-        />
+            <RegisterForm
+              onRegister={handleRegister}
+              onGoogleLogin={handleGoogleRegister}
+              loading={isLoading || isGoogleLoading}
+              alert={alert}
+              onCloseAlert={onCloseAlert}
+            />
 
-      </div>
+          </div>
     </main>
   );
 };
