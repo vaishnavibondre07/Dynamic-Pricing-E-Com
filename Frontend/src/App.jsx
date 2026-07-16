@@ -3,6 +3,7 @@ import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import Register from "./pages/Register";
 import VerifyEmail from "./container/verifyEmail";
+import DashboardContanier from "./container/dashboardContainer"
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/dashboard" element={<DashboardContanier/>} />
     </Routes>
   );
 }

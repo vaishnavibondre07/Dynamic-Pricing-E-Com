@@ -1,8 +1,5 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react'
-import { config } from "../../config.js";
 import { baseQueryWithReauth } from './baseQuery';
-
-const url = config.BACKEND_URL;
 
 export const authApi = createApi({
     reducerPath: 'authApi',
