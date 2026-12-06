@@ -1,13 +1,18 @@
+import mongoose from "mongoose";
 import Product from "../model/product.model.js"
 
 export const getProducts = async (req, res) => {
   try {
     const { page = 1, limit = 20, search, category, brand, sort, minPrice, maxPrice} = req.query;
 
-    const pageNum = Math.max(1, Number(page) || 1);
-    const limitNum = Math.max(1, Number(limit) || 20);
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(
+      100,
+      Math.max(1, parseInt(limit, 10) || 20)
+      );
 
     const skip = (pageNum - 1) * limitNum;
+    
 
     // 1. BUILD FILTER
     const filter = {
@@ -16,11 +21,16 @@ export const getProducts = async (req, res) => {
 
     // SEARCH (title match)
     if (search) {
+
+      const safeSearch = String(search)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
       filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { description: { $regex: search, $options: "i" } },
-        { tags: { $regex: search, $options: "i" } },
-      ];
+        { title: { $regex: safeSearch, $options: "i" } },
+        { description: { $regex: safeSearch, $options: "i" } },
+        { tags: { $regex: safeSearch, $options: "i" } },
+     ];
     }
 
     // CATEGORY FILTER
@@ -34,30 +44,61 @@ export const getProducts = async (req, res) => {
     }
 
     // PRICE FILTER
-    if (minPrice !== undefined || maxPrice !== undefined) {
-      filter.currentPrice = {};
+    // PRICE FILTER
+if (minPrice !== undefined || maxPrice !== undefined) {
 
-      if (minPrice !== undefined) {
-        filter.currentPrice.$gte = Number(minPrice);
-      }
+    const min = minPrice !== undefined
+        ? Number(minPrice)
+        : undefined;
 
-      if (maxPrice !== undefined) {
-        filter.currentPrice.$lte = Number(maxPrice);
-      }
+    const max = maxPrice !== undefined
+        ? Number(maxPrice)
+        : undefined;
+
+    // Validate price values
+    if (
+        (min !== undefined && (!Number.isFinite(min) || min < 0)) ||
+        (max !== undefined && (!Number.isFinite(max) || max < 0)) ||
+        (min !== undefined && max !== undefined && min > max)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid price range",
+        });
     }
+
+    filter.currentPrice = {};
+
+    if (min !== undefined) {
+        filter.currentPrice.$gte = min;
+    }
+
+    if (max !== undefined) {
+        filter.currentPrice.$lte = max;
+    }
+}
 
     // 2. SORT LOGIC
-    let sortOption = { createdAt: -1};
+    // 2. SORT LOGIC
+let sortOption = { createdAt: -1, _id: -1 };
 
-    if (sort === "price_asc") {
-      sortOption = {currentPrice : 1};
-    } else if (sort === "price_desc") {
-      sortOption = {currentPrice : -1};
-    } else if (sort === "newest") {
-      sortOption = {createdAt : -1};
-    } else if (sort === "rating") {
-      sortOption = {averageRating : -1};
-    }
+if (sort === "price_asc") {
+
+    sortOption = { currentPrice: 1, _id: 1 };
+
+} else if (sort === "price_desc") {
+
+    sortOption = { currentPrice: -1, _id: -1 };
+
+} else if (sort === "newest") {
+
+    sortOption = { createdAt: -1, _id: -1 };
+
+} else if (sort === "rating") {
+
+    sortOption = { averageRating: -1, _id: -1 };
+
+}
 
     // 3. TOTAL PRODUCTS (after filter)
     const totalProducts = await Product.countDocuments(filter);
@@ -68,6 +109,9 @@ export const getProducts = async (req, res) => {
       .skip(skip)
       .limit(limitNum)
       .lean();
+
+
+
 
     const totalPages = Math.ceil(totalProducts / limitNum);
 

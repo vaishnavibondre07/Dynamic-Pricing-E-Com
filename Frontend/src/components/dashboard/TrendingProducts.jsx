@@ -1,5 +1,6 @@
 import { useGetProductsQuery } from "../../features/productApi.js";
 import ProductCard from "../products/ProductCard";
+import { Link } from "react-router-dom";
 
 const TrendingProducts = () => {
   const {
@@ -29,9 +30,12 @@ const TrendingProducts = () => {
           </h2>
         </div>
 
-        <button className="text-xs font-semibold text-blue-600 transition hover:text-blue-700">
-          View all →
-        </button>
+        <Link
+           to="/products"
+           className="text-xs font-semibold text-blue-600 transition hover:text-blue-700"
+        >
+           View all →
+        </Link>
       </div>
 
       {/* Loading */}
