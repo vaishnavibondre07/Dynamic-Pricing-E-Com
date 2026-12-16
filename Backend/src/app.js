@@ -4,6 +4,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
+import reviewRoutes from "./routes/review.routes.js";
 
 const app = express();
 
@@ -18,7 +19,9 @@ app.use(cors({
   })
 );
 
+// API Routes
 app.use("/api/auth", authRouter);
-app.use("/api/products", productRoutes)
+app.use("/api/products", productRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 export default app;

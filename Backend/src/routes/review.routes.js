@@ -1,17 +1,36 @@
 import { Router } from "express";
 import { authMiddleware } from "../middleware/auth.middleware.js";
-import {addReview,getReviewsByProduct, updateReview, deleteReview } from "../controllers/review.controller.js";
+
+import {
+  addReview,
+  getProductReviews,
+  updateReview,
+  deleteReview,
+} from "../controllers/review.controller.js";
 
 const reviewRoutes = Router();
 
+// Public route
+reviewRoutes.get("/product/:productId", getProductReviews);
 
-reviewRoutes.get("/product/:productId", getReviewsByProduct);
+// Protected routes
+reviewRoutes.post(
+  "/product/:productId",
+  authMiddleware,
+  addReview
+);
 
-// Protected routes (login required)
-reviewRoutes.post("/", authMiddleware, addReview);
+reviewRoutes.put(
+  "/:reviewId",
+  authMiddleware,
+  updateReview
+);
 
-reviewRoutes.put("/:id", authMiddleware, updateReview);
-
-reviewRoutes.delete("/:id", authMiddleware, deleteReview);
+reviewRoutes.delete(
+  "/:reviewId",
+  authMiddleware,
+  deleteReview
+);
 
 export default reviewRoutes;
+

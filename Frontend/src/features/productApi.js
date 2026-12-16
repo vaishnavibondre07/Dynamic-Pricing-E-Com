@@ -9,15 +9,16 @@ export const productApi = createApi({
     endpoints: (builder) => ({
 
     getProducts: builder.query({
+
     query: ({
         page = 1,
         limit = 12,
-        search,
-        category,
-        brand,
-        sort,
-        minPrice,
-        maxPrice,
+        category = "",
+        brand = "",
+        minPrice = "",
+        maxPrice = "",
+        sort = "newest",
+        search = "",
     } = {}) => ({
 
         url: "/products/",
@@ -26,15 +27,20 @@ export const productApi = createApi({
         params: {
             page,
             limit,
-            search: search || undefined,
-            category: category || undefined,
-            brand: brand || undefined,
-            sort: sort || undefined,
-            minPrice: minPrice === "" ? undefined : minPrice,
-            maxPrice: maxPrice === "" ? undefined : maxPrice,
+            sort,
+
+            // Send filters only when they have a value
+            ...(category && { category }),
+            ...(brand && { brand }),
+
+            ...(minPrice !== "" && { minPrice }),
+            ...(maxPrice !== "" && { maxPrice }),
+
+            // Send search only when it is not empty
+            ...(search.trim() && { search: search.trim() }),
         },
-        }),
     }),
+}),
 
     getProductById: builder.query({
         query: (id) => ({

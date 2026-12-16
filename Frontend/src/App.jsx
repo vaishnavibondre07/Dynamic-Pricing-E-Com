@@ -5,6 +5,10 @@ import Register from "./pages/Register";
 import VerifyEmail from "./container/verifyEmail";
 import DashboardContanier from "./container/dashboardContainer"
 import Products from "./pages/Products";
+import ProductDetailsContainer from "./container/productDetails";
+import ProductsContainer from "./container/productsConatiner";
+import CartContainer from "./container/cartContainer";
+
 
 function App() {
   return (
@@ -15,22 +19,11 @@ function App() {
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/dashboard" element={<DashboardContanier/>} />
       <Route path="/products" element={<Products />} />
+      <Route path="/dashboard/products" element={<ProductsContainer />}/>
+      <Route path="/dashboard/products/:id" element={<ProductDetailsContainer />}/>
+      <Route path="/dashboard/cart" element={<CartContainer />} />
     </Routes>
   );
 }
 
 export default App;
-
-// import LoginUser from "./container/LoginUser"
-
-// function App() {
-
-//   return (
-//     <>
-//       < LoginUser />
-//     </>
-   
-//   )
-// }
-
-// export default App

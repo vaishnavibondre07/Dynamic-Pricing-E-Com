@@ -1,4 +1,4 @@
-import ProductsContainer from "../container/productsContainer";
+import ProductsContainer from "../container/productsConatiner";
 
 const Products = () => {
   return <ProductsContainer />;

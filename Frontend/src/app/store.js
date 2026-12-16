@@ -1,15 +1,21 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/authApi";
 import { productApi } from "../features/productApi";
-import { orderApi } from "../features/orderApi";
+import { reviewApi } from "../features/reviewApi";
+import cartReducer from "../features/cartSlice";
 
 export const store = configureStore({
   reducer: {
     [authApi.reducerPath]: authApi.reducer,
     [productApi.reducerPath]: productApi.reducer,
-    [orderApi.reducerPath]: orderApi.reducer,
+    [reviewApi.reducerPath]: reviewApi.reducer,
+    cart: cartReducer,
   },
-  
-  middleware: (getDefault) =>
-    getDefault().concat(authApi.middleware, productApi.middleware, orderApi.middleware),
+
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(
+      authApi.middleware,
+      productApi.middleware,
+      reviewApi.middleware
+    ),
 });
