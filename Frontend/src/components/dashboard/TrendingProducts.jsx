@@ -1,5 +1,5 @@
 import { useGetProductsQuery } from "../../features/productApi.js";
-import ProductCard from "../products/ProductCard";
+import ProductCard from "../products/productCard.jsx";
 import { Link } from "react-router-dom";
 
 const TrendingProducts = () => {
