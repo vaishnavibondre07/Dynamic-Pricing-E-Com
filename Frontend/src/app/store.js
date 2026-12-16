@@ -2,7 +2,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../features/authApi";
 import { productApi } from "../features/productApi";
 import { reviewApi } from "../features/reviewApi";
+import { orderApi } from "../features/orderApi";
 import cartReducer from "../features/cartSlice";
+
 
 export const store = configureStore({
   reducer: {
@@ -16,6 +18,7 @@ export const store = configureStore({
     getDefaultMiddleware().concat(
       authApi.middleware,
       productApi.middleware,
-      reviewApi.middleware
+      reviewApi.middleware,
+      orderApi.middleware
     ),
 });
