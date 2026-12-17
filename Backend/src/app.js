@@ -14,10 +14,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use(cors({
-    origin: " https://dynamic-pricing-e-com.onrender.com",
-    credentials: true,
-  })
-);
+  origin: [
+    "http://localhost:5173",
+    "https://dynamic-pricing-e-com-iota.vercel.app"
+  ],
+  credentials: true,
+}));
 
 // API Routes
 app.use("/api/auth", authRouter);
