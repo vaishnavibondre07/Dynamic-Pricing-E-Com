@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import Order from "../models/order.model.js";
-import Product from "../models/product.model.js";
+import Order from "../model/order.model.js";
+import Product from "../model/product.model.js";
 
 
 // Custom controller error

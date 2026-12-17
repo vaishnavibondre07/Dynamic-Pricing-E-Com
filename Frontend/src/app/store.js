@@ -11,6 +11,7 @@ export const store = configureStore({
     [authApi.reducerPath]: authApi.reducer,
     [productApi.reducerPath]: productApi.reducer,
     [reviewApi.reducerPath]: reviewApi.reducer,
+    [orderApi.reducerPath]: orderApi.reducer,
     cart: cartReducer,
   },
 
