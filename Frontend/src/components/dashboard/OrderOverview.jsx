@@ -32,6 +32,8 @@ const OrderOverview = () => {
     isSuccess,
   });
 
+  console.log("Orders API Error:", JSON.stringify(error, null, 2));
+
   const orders = Array.isArray(data?.orders)
     ? data.orders
     : [];

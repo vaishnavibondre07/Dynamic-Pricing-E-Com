@@ -11,7 +11,7 @@ export async function authMiddleware(req, res, next) {
 
         let decoded;
         try {
-            decoded = jwt.verify(token, config.JWT_SECRET);
+            decoded = jwt.verify(token, config.JWT_ACCESS_SECRET);
         } catch (err) {
             return res.status(401).json({
                 success: false,
