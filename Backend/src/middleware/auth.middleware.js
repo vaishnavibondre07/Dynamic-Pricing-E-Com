@@ -21,7 +21,7 @@ export async function authMiddleware(req, res, next) {
 
         const session = await Session.findOne({
             _id: decoded.sessionId,
-            userId: decoded.userId
+            userId: decoded.id
         });
 
         if (!session || session.revoked) {
@@ -35,7 +35,7 @@ export async function authMiddleware(req, res, next) {
         }
 
         req.user = {
-            userId: decoded.userId,
+            userId: decoded.id,
             role: decoded.role,
             sessionId: decoded.sessionId
         };
